@@ -1,0 +1,43 @@
+.gitignore
+  s_88ece185a4b0c1::t_81a7cbaf80a251 1-6
+README.md
+  s_88ece185a4b0c1::t_f9db8ea59dcbe8 1-63
+src/backend/main.js
+  s_88ece185a4b0c1::t_ae0488f1d514e4 1-488
+src/frontend/about.html
+  s_88ece185a4b0c1::t_dadd42563e93cf 1-25
+src/frontend/app.js
+  s_88ece185a4b0c1::t_fc8994447f0d2e 1-340
+src/frontend/index.html
+  s_88ece185a4b0c1::t_e132eb4579d032 1-48
+src/frontend/logic.js
+  s_88ece185a4b0c1::t_3cbdbd79b619bb 1-195
+src/frontend/style.css
+  s_88ece185a4b0c1::t_9fe6c835b4aec6 1-142
+tinyjs.json
+  s_88ece185a4b0c1::t_6f116bc4b421d3 1-15
+src/frontend/settings.html
+  s_88ece185a4b0c1::t_3f6a62c4df116e 1-319
+jsconfig.json
+  s_88ece185a4b0c1::t_35ea94524a8152 1-10
+types/tiny.d.ts
+  s_88ece185a4b0c1::t_a4c7ffa1393652 1-1857
+types/tjs.d.ts
+  s_88ece185a4b0c1::t_e446b2a1d8bbe0 1-3706
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4fb88213708494dacdf602f65e747e8d28f43b8b",
+  "prompts": {},
+  "sessions": {
+    "s_88ece185a4b0c1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b4a3680-f34e-44ca-b04e-980fab1315c7",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Ulises Acosta <ulises.xsoft@gmail.com>"
+    }
+  }
+}
