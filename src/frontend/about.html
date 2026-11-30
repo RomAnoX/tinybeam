@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>About TinyBeam</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         gap: 4px; font: 13px/1.4 -apple-system, system-ui, sans-serif; text-align: center; -webkit-user-select: none; user-select: none; }
+  .logo { width: 96px; height: 96px; }
+  h1 { margin: 4px 0 0; font-size: 18px; }
+  p { margin: 0; opacity: .6; }
+</style>
+</head>
+<body>
+  <img class="logo" src="icon.png" alt="">
+  <h1>TinyBeam</h1>
+  <p id="ver">&nbsp;</p>
+  <p>A tiny launcher for apps, files and math.</p>
+  <p>Based on Beam from tinyjsapp-examples.</p>
+<script>
+  tiny.api.call('about').then((r) => { document.getElementById('ver').textContent = 'Version ' + r.version; });
+</script>
+</body>
+</html>

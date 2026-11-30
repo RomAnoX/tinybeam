@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>TinyBeam Settings</title>
+<style>
+  :root {
+    --bg:       #f4f5fa;
+    --surface:  #ffffff;
+    --ink:      #151b36;
+    --ink-soft: #5d6585;
+    --line:     rgba(21, 27, 54, .1);
+    --cap-top:  #ffffff;
+    --cap-bot:  #e4e7f2;
+    --cap-edge: #c3c8dc;
+    --cap-ink:  #151b36;
+    --beam:     #f29a1f;
+    --beam-hi:  #ffc93c;
+    --err:      #c8321f;
+    --focus:    #2f5bd8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:       #0e1530;
+      --surface:  #161f45;
+      --ink:      #e6eaf7;
+      --ink-soft: #8f98ba;
+      --line:     rgba(230, 234, 247, .1);
+      --cap-top:  #2a3669;
+      --cap-bot:  #1c2652;
+      --cap-edge: #0a0f26;
+      --cap-ink:  #e6eaf7;
+      --err:      #ff7a66;
+      --focus:    #8fb0ff;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    padding: 26px 28px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.45 -apple-system, "SF Pro Text", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; cursor: default;
+  }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ── hero: the shortcut ─────────────────────────────────────────────── */
+  h1 { font-size: 15px; font-weight: 600; }
+  .lede { color: var(--ink-soft); margin-top: 2px; }
+
+  .stage {
+    position: relative;
+    margin: 16px 0 10px;
+    height: 104px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  /* the beam: a soft amber glow that only wakes up while recording */
+  .stage::before {
+    content: ""; position: absolute; inset: -40% -10%;
+    background: radial-gradient(closest-side, rgba(255, 201, 60, .38), transparent 70%);
+    opacity: 0; transform: scale(.6);
+    transition: opacity .35s ease, transform .35s ease;
+    pointer-events: none;
+  }
+  .stage.rec::before { opacity: 1; transform: scale(1); }
+
+  .cap {
+    position: relative;
+    min-width: 58px; height: 58px; padding: 0 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font: 600 22px/1 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    color: var(--cap-ink);
+    background: linear-gradient(180deg, var(--cap-top), var(--cap-bot));
+    border-radius: 12px;
+    box-shadow: 0 1px 0 var(--cap-edge), 0 4px 0 var(--cap-edge), 0 7px 10px rgba(0, 0, 0, .18);
+    transform: translateY(-2px);
+  }
+  .cap.word { font-size: 17px; min-width: 96px; }
+  .stage.rec .cap.lit {
+    color: #3a2300;
+    background: linear-gradient(180deg, var(--beam-hi), var(--beam));
+    box-shadow: 0 1px 0 #b36a00, 0 4px 0 #b36a00, 0 0 22px rgba(255, 201, 60, .65);
+    transform: translateY(1px);
+    transition: transform .08s ease;
+  }
+  .cap.ghost {
+    background: transparent; box-shadow: none; transform: none;
+    border: 2px dashed var(--ink-soft); color: var(--ink-soft);
+    font-size: 15px; font-weight: 500;
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { opacity: .45; } }
+
+  .actions { display: flex; align-items: center; gap: 8px; }
+  .spacer { flex: 1; }
+
+  button.btn {
+    font: inherit; font-weight: 500; color: var(--ink);
+    padding: 5px 13px; border-radius: 7px; cursor: default;
+    background: var(--surface); border: 1px solid var(--line);
+  }
+  button.btn:active { transform: translateY(1px); }
+  button.btn.primary { background: linear-gradient(180deg, var(--beam-hi), var(--beam)); border-color: #b36a00; color: #3a2300; }
+  button.btn.quiet { background: transparent; border-color: transparent; color: var(--ink-soft); }
+  button.btn:disabled { opacity: .5; }
+
+  .note { min-height: 20px; margin-top: 8px; color: var(--ink-soft); }
+  .note.err { color: var(--err); }
+
+  /* ── plain settings list ────────────────────────────────────────────── */
+  .list { margin-top: 12px; border-top: 1px solid var(--line); }
+  .item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 13px 0; border-bottom: 1px solid var(--line);
+  }
+  .item .text { flex: 1; min-width: 0; }
+  .item .name { font-weight: 500; }
+  .item .desc { color: var(--ink-soft); font-size: 12px; margin-top: 1px; }
+  .item .desc.err { color: var(--err); }
+
+  /* switch */
+  .switch { position: relative; width: 40px; height: 24px; flex: none; }
+  .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 1; }
+  .switch span {
+    position: absolute; inset: 0; border-radius: 12px;
+    background: var(--ink-soft); opacity: .45; transition: background .2s, opacity .2s;
+  }
+  .switch span::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .2s;
+  }
+  .switch input:checked + span { background: var(--beam); opacity: 1; }
+  .switch input:checked + span::after { transform: translateX(16px); }
+  .switch input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .switch input:disabled + span { opacity: .25; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cap.ghost { animation: none; }
+    .stage::before, .switch span, .switch span::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Open TinyBeam from anywhere</h1>
+<p class="lede">Press this shortcut in any app to bring up the launcher.</p>
+
+<div id="stage" class="stage" aria-live="polite"></div>
+
+<div class="actions">
+  <button id="change" class="btn primary">Change shortcut</button>
+  <button id="reset" class="btn quiet">Reset to default</button>
+</div>
+<p id="keyNote" class="note" aria-live="polite"></p>
+
+<div class="list">
+  <div class="item">
+    <div class="text">
+      <div class="name" id="loginName">Open at login</div>
+      <div class="desc" id="loginDesc">TinyBeam starts quietly in the menu bar when you sign in.</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="login" role="switch" aria-labelledby="loginName">
+      <span></span>
+    </label>
+  </div>
+  <div class="item">
+    <div class="text">
+      <div class="name">App index</div>
+      <div class="desc" id="idxDesc">&nbsp;</div>
+    </div>
+    <button id="rebuild" class="btn">Rebuild</button>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const IS_MAC = tiny.system.isMacOS();
+
+// ── keycaps ──────────────────────────────────────────────────────────────
+const MOD_ORDER = ['ctrl', 'alt', 'shift', 'cmd'];
+const MOD_SYM = IS_MAC ? { ctrl: '⌃', alt: '⌥', shift: '⇧', cmd: '⌘' }
+                       : { ctrl: 'Ctrl', alt: 'Alt', shift: 'Shift', cmd: 'Ctrl' };
+const cap = (text, cls = '') => {
+  const el = document.createElement('kbd');
+  el.className = 'cap ' + cls;
+  el.textContent = text;
+  return el;
+};
+const keyLabel = (k) => (k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1));
+
+// Fill the stage. `lit` = held modifiers, drawn amber while recording.
+function paintStage(mods, key, ghostText) {
+  const stage = $('stage');
+  stage.textContent = '';
+  for (const m of MOD_ORDER) if (mods.includes(m)) stage.append(cap(MOD_SYM[m], 'lit'));
+  if (key) stage.append(cap(keyLabel(key), (key.length > 1 ? 'word ' : '') + 'lit'));
+  else if (ghostText) stage.append(cap(ghostText, 'ghost'));
+}
+const paintCombo = (combo) => {
+  const parts = combo.split('+');
+  paintStage(parts.slice(0, -1), parts.at(-1));
+};
+
+// ── recording ────────────────────────────────────────────────────────────
+let recording = false;
+let current = '';
+
+const NAMED = { Space: 'space', Enter: 'enter', Tab: 'tab', Minus: 'minus', Equal: 'equal', Comma: ',', Period: '.',
+                Slash: 'slash', Semicolon: ';', Quote: 'quote', Backquote: '`', BracketLeft: '[', BracketRight: ']',
+                Backslash: '\\', Home: 'home', End: 'end', PageUp: 'pageup', PageDown: 'pagedown' };
+
+const heldMods = (e) => [e.metaKey && 'cmd', e.ctrlKey && 'ctrl', e.altKey && 'alt', e.shiftKey && 'shift'].filter(Boolean);
+
+function keyOf(code) {
+  return /^Key[A-Z]$/.test(code) ? code[3].toLowerCase()
+    : /^Digit\d$/.test(code) ? code[5]
+    : /^F\d{1,2}$/.test(code) ? code.toLowerCase()
+    : NAMED[code] || null;
+}
+
+function note(text, err) { $('keyNote').textContent = text; $('keyNote').className = 'note' + (err ? ' err' : ''); }
+
+function stopRecording() {
+  recording = false;
+  $('stage').classList.remove('rec');
+  $('change').disabled = false;
+  paintCombo(current);
+}
+
+$('change').onclick = () => {
+  recording = true;
+  $('stage').classList.add('rec');
+  $('change').disabled = true;
+  paintStage([], null, 'Press keys');
+  note('Hold a modifier and press a key. Esc cancels.');
+};
+
+addEventListener('keydown', async (e) => {
+  if (!recording) return;
+  e.preventDefault();
+  if (e.code === 'Escape') { note(''); return stopRecording(); }
+  const mods = heldMods(e);
+  const key = keyOf(e.code);
+  if (!key) return paintStage(mods, null, mods.length ? 'key' : 'Press keys');   // modifier alone: show it live
+  if (!mods.length) return note('Add a modifier key (⌘ ⌃ ⌥ ⇧) so it doesn’t fire while you type.', true);
+  const combo = [...mods, key].join('+');
+  paintStage(mods, key);
+  const r = await tiny.api.call('setHotkey', { combo });
+  if (r.ok) { current = combo; note('Shortcut changed.'); }
+  else note(r.error, true);
+  stopRecording();
+});
+
+addEventListener('keyup', (e) => {
+  if (recording) { const m = heldMods(e); paintStage(m, null, m.length ? 'key' : 'Press keys'); }
+});
+
+addEventListener('blur', () => { if (recording) { note(''); stopRecording(); } });
+
+$('reset').onclick = async () => {
+  const r = await tiny.api.call('resetHotkey');
+  if (r.ok) { await load(); note('Shortcut reset.'); } else note(r.error, true);
+};
+
+// ── index ────────────────────────────────────────────────────────────────
+const plural = (n) => `${n} ${n === 1 ? 'app' : 'apps'} indexed`;
+
+$('rebuild').onclick = async () => {
+  $('rebuild').disabled = true;
+  $('idxDesc').textContent = 'Scanning…';
+  const { count } = await tiny.api.call('rebuildIndex');
+  $('idxDesc').textContent = plural(count);
+  $('rebuild').disabled = false;
+};
+
+// ── login item ───────────────────────────────────────────────────────────
+const LOGIN_DESC = 'TinyBeam starts quietly in the menu bar when you sign in.';
+const LOGIN_NOTE = {
+  unsupported: 'Available in the built app. Run tinyjs build and open TinyBeam.app.',
+  'requires-approval': 'Allow TinyBeam in System Settings › General › Login Items.',
+};
+
+async function paintLogin(status) {
+  status ??= await tiny.app.launchAtLogin.get();
+  $('login').checked = status === 'enabled' || status === 'requires-approval';
+  $('login').disabled = status === 'unsupported';
+  $('loginDesc').textContent = LOGIN_NOTE[status] || LOGIN_DESC;
+  $('loginDesc').className = 'desc';
+}
+
+$('login').onchange = async () => {
+  try { await paintLogin(await tiny.app.launchAtLogin.set($('login').checked)); }
+  catch (e) {
+    await paintLogin();
+    $('loginDesc').textContent = String(e.message || e);
+    $('loginDesc').className = 'desc err';
+  }
+};
+
+// ── boot ─────────────────────────────────────────────────────────────────
+async function load() {
+  const s = await tiny.api.call('settings');
+  current = s.hotkey;
+  paintCombo(current);
+  $('idxDesc').textContent = plural(s.count);
+}
+
+load();
+paintLogin();
+</script>
+</body>
+</html>
